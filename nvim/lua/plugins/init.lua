@@ -206,16 +206,11 @@ local builtin_plugins = {
     opts = {
       workspaces = {
         {
-          name = "mmAG",
-          path = "/Users/nm94cecu/workspace/5_notes/obsidian/mmAG/mmAG",
-        },
-        {
-          name = "WCMS",
-          path = "/Users/nm94cecu/workspace/3_wcms/obsidian_WCMS/",
-        },
+          name = "raba",
+          path = "/home/raba/workspace/notes/",
+        }
       },
       templates = {
-        folder = "z templates",
         date_format = "%Y-%m-%d-%a",
         time_format = "%H:%M",
       },
