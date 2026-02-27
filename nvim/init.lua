@@ -3,6 +3,18 @@ if vim.fn.has('nvim-0.8') == 0 then
 end
 
 vim.wo.relativenumber = true
+vim.opt.clipboard = ""
+vim.g.clipboard = {
+  name = 'OSC 52',
+  copy = {
+    ['+'] = require('vim.ui.clipboard.osc52').copy('+'),
+    -- ['*'] = require('vim.ui.clipboard.osc52').copy('*'),
+  },
+  paste = {
+    ['+'] = require('vim.ui.clipboard.osc52').paste('+'),
+    -- ['*'] = require('vim.ui.clipboard.osc52').paste('*'),
+  },
+}
 
 for _, cmd in ipairs({ "git", "rg", { "fd", "fdfind" } }) do
   local name = type(cmd) == "string" and cmd or vim.inspect(cmd)
