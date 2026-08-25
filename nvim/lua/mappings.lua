@@ -55,13 +55,12 @@ map("n", "<leader>ds", vim.diagnostic.setloclist, { desc = "LSP Diagnostic locli
 map("n", "mm", "gcc", { desc = "Toggle comment", remap = true })
 map("v", "mm", "gc", { desc = "Toggle comment", remap = true })
 
-vim.g.move_map_keys = 0
-require("which-key").add({
-  { "J", "<Plug>MoveLineDown",  desc = "Move line down" },
-  { "K", "<Plug>MoveLineUp",    desc = "Move line up" },
-  { "J", "<Plug>MoveBlockDown", desc = "Move block down", mode = { "v" } },
-  { "K", "<Plug>MoveBlockUp",   desc = "Move block up",   mode = { "v" } },
-})
+
+-- Move lines natively without needing any external plugins
+vim.keymap.set('n', 'J', ':m .+1<CR>==', { silent = true })
+vim.keymap.set('n', 'K', ':m .-2<CR>==', { silent = true })
+vim.keymap.set('v', 'J', ":m '>+1<CR>gv=gv", { silent = true })
+vim.keymap.set('v', 'K', ":m '<-2<CR>gv=gv", { silent = true })
 
 vim.api.nvim_set_keymap('n', '<leader>e', [[:lua YankDiagnosticError()<CR>]],
   { noremap = true, silent = true, desc = "Copy error" })
