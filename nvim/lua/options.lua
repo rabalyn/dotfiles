@@ -125,4 +125,4 @@ end
 
 -- Colorscheme
 -- By default, use catpuccin
-cmd.colorscheme("catppuccin")
+cmd.colorscheme("catppuccin-macchiato")
