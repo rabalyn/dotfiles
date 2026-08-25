@@ -1,7 +1,6 @@
 if vim.fn.has('nvim-0.8') == 0 then
   error('Need Neovim 0.8+ in order to use this config')
 end
-
 vim.wo.relativenumber = true
 vim.opt.clipboard = ""
 vim.g.clipboard = {
@@ -15,6 +14,20 @@ vim.g.clipboard = {
     -- ['*'] = require('vim.ui.clipboard.osc52').paste('*'),
   },
 }
+
+-- ensure to get syntax highlight for ansible group vars
+vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
+  pattern = {
+    "*/group_vars/*.yml",
+    "*/group_vars/*.yaml",
+    "*/host_vars/*.yml",
+    "*/host_vars/*.yaml",
+  },
+  callback = function()
+    vim.bo.filetype = "yaml"
+  end,
+})
+
 
 for _, cmd in ipairs({ "git", "rg", { "fd", "fdfind" } }) do
   local name = type(cmd) == "string" and cmd or vim.inspect(cmd)
