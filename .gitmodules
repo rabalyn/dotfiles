@@ -1,0 +1,3 @@
+[submodule "pomo-kde"]
+	path = pomo-kde
+	url = git@github.com:frtzhahn/pomo-kde.git

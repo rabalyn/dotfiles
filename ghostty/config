@@ -1,0 +1,76 @@
+#        _               _   _
+#   __ _| |__   ___  ___| |_| |_ _   _
+#  / _` | '_ \ / _ \/ __| __| __| | | |
+# | (_| | | | | (_) \__ \ |_| |_| |_| |
+#  \__, |_| |_|\___/|___/\__|\__|\__, |
+#  |___/                         |___/
+#
+# ported from kitty/kitty.conf
+##########################################################################
+
+keybind = ctrl+alt+r=reload_config
+
+# theme (built-in, same palette as kitty/current-theme.conf)
+theme = Catppuccin Mocha
+
+# terminal opacity and blur
+background-opacity = 0.90
+background-blur = true
+
+# terminal bell
+bell-features = no-audio
+
+# font
+font-size = 11
+font-family = MesloLGS Nerd Font Mono
+
+# font size management
+keybind = ctrl+shift+backspace=reset_font_size
+
+# cursor customization
+# block / bar / underline / block_hollow
+cursor-style = block
+cursor-style-blink = false
+shell-integration-features = no-cursor
+
+# scrollback (ghostty limits by bytes, not lines; ~10k lines of wide output)
+scrollback-limit = 10000000
+mouse-scroll-multiplier = 5
+
+# mouse
+mouse-hide-while-typing = true
+
+# copy on select goes to the selection buffer, paste it with shift+alt+v
+copy-on-select = true
+keybind = shift+alt+v=paste_from_selection
+
+# window layout
+window-width = 150
+window-height = 42
+window-padding-x = 2
+window-padding-y = 2
+window-decoration = auto
+
+# split management (kitty windows -> ghostty splits)
+keybind = ctrl+shift+enter=new_split:auto
+keybind = ctrl+shift+bracket_right=goto_split:next
+keybind = ctrl+shift+bracket_left=goto_split:previous
+
+# unbind because that is my keepassX auto-fill
+keybind = ctrl+shift+u=unbind
+
+keybind = alt+c=copy_to_clipboard
+keybind = alt+v=paste_from_clipboard
+
+# tab management
+keybind = alt+t=new_tab
+keybind = alt+shift+l=next_tab
+keybind = alt+shift+h=previous_tab
+keybind = alt+shift+q=close_tab
+
+# search (native, replaces the kitty search.py kitten)
+keybind = alt+f=start_search
+
+# tab bar
+window-show-tab-bar = always
+gtk-tabs-location = top
