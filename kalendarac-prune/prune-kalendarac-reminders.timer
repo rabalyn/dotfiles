@@ -1,0 +1,10 @@
+[Unit]
+Description=Prune stale kalendarac reminders after login, then hourly while running
+
+[Timer]
+# relative to session start; the script skips while kalendarac runs, so retry hourly
+OnStartupSec=1min
+OnUnitActiveSec=1h
+
+[Install]
+WantedBy=timers.target

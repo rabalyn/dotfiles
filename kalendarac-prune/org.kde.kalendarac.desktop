@@ -1,0 +1,8 @@
+# Per-user override of /etc/xdg/autostart/org.kde.kalendarac.desktop:
+# keep KDE "Calendar Reminders" (kalendarac) from starting at login.
+# KOrganizer/Merkuro can still start it on demand via D-Bus.
+[Desktop Entry]
+Type=Application
+Name=Calendar Reminders
+Exec=kalendarac
+Hidden=true

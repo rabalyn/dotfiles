@@ -1,0 +1,123 @@
+#!/usr/bin/python3 -I
+"""prune-kalendarac-reminders: drop stale pending reminders from KDE's kalendarac state file.
+
+Meant for the systemd user timer prune-kalendarac-reminders.timer (after login, then hourly).
+
+Usage: prune-kalendarac-reminders [--dry-run] [--days N] [--file PATH]   (default N=21)
+
+kalendarac (KDE "Calendar Reminders", started by KOrganizer/Merkuro) keeps every reminder that
+was closed but not dismissed in ~/.local/state/kalendaracstaterc as a [Suspended][<uid>] group,
+and shows it again on every start. This removes those groups whose RemindAt is more than N days
+in the past.
+
+Safety:
+- does nothing while kalendarac is running (it holds the list in memory and would write it back)
+- keeps everything it cannot parse; touches only [Suspended][...] groups, copies all other lines verbatim
+- writes a backup (<file>.bak) and replaces the file atomically, only when something changed
+"""
+import argparse
+import datetime as dt
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+DEFAULT_FILE = os.path.expanduser("~/.local/state/kalendaracstaterc")
+GROUP_RE = re.compile(r"^\[.*\]\s*$")
+SUSPENDED_RE = re.compile(r"^\[Suspended\]\[(?P<uid>.*)\]\s*$")
+REMIND_RE = re.compile(r"^RemindAt=(\d+),(\d+),(\d+),(\d+),(\d+),(\d+(?:\.\d+)?)\s*$")
+
+
+def kalendarac_running() -> bool:
+    return subprocess.run(["pgrep", "-x", "kalendarac"], capture_output=True).returncode == 0
+
+
+def remind_at(lines):
+    """RemindAt of a group as a local naive datetime, or None if missing/unparseable."""
+    for line in lines:
+        m = REMIND_RE.match(line)
+        if m:
+            y, mo, d, h, mi = (int(x) for x in m.groups()[:5])
+            try:
+                return dt.datetime(y, mo, d, h, mi, int(float(m.group(6))))
+            except ValueError:
+                return None
+    return None
+
+
+def split_groups(lines):
+    """Yield (header_or_None, lines_including_header) blocks in file order."""
+    block, header = [], None
+    for line in lines:
+        if GROUP_RE.match(line):
+            if block:
+                yield header, block
+            block, header = [line], line
+        else:
+            block.append(line)
+    if block:
+        yield header, block
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Prune stale kalendarac reminders.")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--days", type=int, default=21)
+    ap.add_argument("--file", default=DEFAULT_FILE)
+    args = ap.parse_args()
+
+    if not os.path.exists(args.file):
+        return 0
+    if not args.dry_run and kalendarac_running():
+        print("kalendarac is running; skipping (it would overwrite the file)")
+        return 0
+
+    with open(args.file, encoding="utf-8") as f:
+        lines = f.read().splitlines(keepends=True)
+
+    cutoff = dt.datetime.now() - dt.timedelta(days=args.days)
+    out, removed, kept = [], [], 0
+    for header, block in split_groups(lines):
+        m = SUSPENDED_RE.match(header) if header else None
+        if m:
+            when = remind_at(block)
+            if when is not None and when < cutoff:
+                removed.append((m.group("uid"), when))
+                continue
+            kept += 1
+        out.extend(block)
+
+    for uid, when in removed:
+        print(f"{'would remove' if args.dry_run else 'removed'} {uid} (RemindAt {when:%Y-%m-%d %H:%M})")
+    print(f"{len(removed)} stale, {kept} kept (cutoff {cutoff:%Y-%m-%d %H:%M})")
+
+    if args.dry_run or not removed:
+        return 0
+
+    # Re-check right before writing, in case KOrganizer started kalendarac meanwhile.
+    if kalendarac_running():
+        print("kalendarac started meanwhile; not writing")
+        return 0
+
+    directory = os.path.dirname(args.file)
+    mode = os.stat(args.file).st_mode & 0o777
+    with open(args.file + ".bak", "w", encoding="utf-8") as b:
+        b.writelines(lines)
+    os.chmod(args.file + ".bak", mode)
+    fd, tmp = tempfile.mkstemp(prefix=".kalendaracstaterc.", dir=directory)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as t:
+            t.writelines(out)
+            t.flush()
+            os.fsync(t.fileno())
+        os.chmod(tmp, mode)
+        os.replace(tmp, args.file)
+    except BaseException:
+        os.unlink(tmp)
+        raise
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

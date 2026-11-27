@@ -1,0 +1,7 @@
+[Unit]
+Description=Drop KDE Calendar Reminders (kalendarac) pending reminders older than 21 days
+
+[Service]
+Type=oneshot
+Nice=10
+ExecStart=%h/.local/bin/prune-kalendarac-reminders --days 21
