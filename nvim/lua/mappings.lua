@@ -23,6 +23,9 @@ map("n", "<leader>wl", "<C-w>l", { desc = "switch window right" })
 map("n", "<leader><tab>", ":b#<CR>", { desc = "switch to last buffer" })
 -- Reload configuration without restart nvim
 map("n", "<leader>r", ":source $MYVIMRC<CR>", { desc = "Reload configuration without restart nvim" })
+-- alt+c copies the (mouse) selection to the system clipboard, like the terminal's alt+c;
+-- the terminal passes alt+c through when it has no selection of its own
+map("v", "<M-c>", '"+y', { desc = "copy selection to system clipboard" })
 
 -- Telescope
 local builtin = require("telescope.builtin")

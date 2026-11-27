@@ -59,7 +59,8 @@ keybind = ctrl+shift+bracket_left=goto_split:previous
 # unbind because that is my keepassX auto-fill
 keybind = ctrl+shift+u=unbind
 
-keybind = alt+c=copy_to_clipboard
+# performable: no terminal selection (e.g. nvim owns the mouse selection) -> pass alt+c to the app
+keybind = performable:alt+c=copy_to_clipboard
 keybind = alt+v=paste_from_clipboard
 
 # tab management
