@@ -17,5 +17,9 @@ cp kalendarac-prune/prune-kalendarac-reminders ~/.local/bin/
 cp kalendarac-prune/prune-kalendarac-reminders.service kalendarac-prune/prune-kalendarac-reminders.timer ~/.config/systemd/user/
 systemctl --user daemon-reload
 systemctl --user enable --now prune-kalendarac-reminders.timer
+
+echo "install puckpilot (SpaceMouse support, needs spacenavd from the AUR)"
+git submodule update --init puckpilot
+./puckpilot/install.sh
 echo "...done!"
 

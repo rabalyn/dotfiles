@@ -1,3 +1,6 @@
 [submodule "pomo-kde"]
 	path = pomo-kde
 	url = git@github.com:frtzhahn/pomo-kde.git
+[submodule "puckpilot"]
+	path = puckpilot
+	url = https://github.com/rabalyn/puckpilot.git
